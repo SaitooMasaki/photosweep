@@ -1,0 +1,12 @@
+# Dependencies
+node_modules/
+package-lock.json
+
+# Build artifacts
+PhotoSweep.zip
+
+# Store screenshots (managed separately)
+.work/
+
+# GitHub Pages (managed in photosweep-site repo)
+privacy-policy.html

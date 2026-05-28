@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Google Photos Bulk Delete</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Google Sans', Roboto, Arial, sans-serif;
+      width: 280px;
+      color: #202124;
+      font-size: 14px;
+      line-height: 1.5;
+      background: #fff;
+    }
+
+    .header {
+      background: #1a73e8;
+      color: #fff;
+      padding: 14px 16px;
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: 0.1px;
+    }
+
+    .content {
+      padding: 14px 16px;
+    }
+
+    /* ─── License status card ─── */
+
+    .license-card {
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+    }
+
+    .license-card.free {
+      background: #f1f3f4;
+    }
+
+    .license-card.pro {
+      background: #e6f4ea;
+      border: 1.5px solid #34a853;
+    }
+
+    .license-card .plan-label {
+      font-size: 12px;
+      color: #5f6368;
+      margin-bottom: 4px;
+    }
+
+    .license-card.pro .plan-label {
+      color: #137333;
+    }
+
+    .license-card .plan-value {
+      font-size: 14px;
+      font-weight: 700;
+      color: #202124;
+    }
+
+    .license-card.pro .plan-value {
+      color: #1e8e3e;
+    }
+
+    .remaining-bar {
+      margin-top: 8px;
+      height: 5px;
+      background: #dadce0;
+      border-radius: 3px;
+      overflow: hidden;
+    }
+
+    .remaining-bar-fill {
+      height: 100%;
+      border-radius: 3px;
+      transition: width 0.3s ease;
+    }
+
+    .remaining-label {
+      font-size: 11px;
+      color: #5f6368;
+      margin-top: 4px;
+    }
+
+    .exhausted-text {
+      font-size: 13px;
+      font-weight: 600;
+      color: #d93025;
+      margin-top: 4px;
+    }
+
+    /* ─── License input ─── */
+
+    .license-section {
+      margin-bottom: 14px;
+    }
+
+    .section-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: #5f6368;
+      margin-bottom: 6px;
+    }
+
+    .license-row {
+      display: flex;
+      gap: 6px;
+    }
+
+    .license-input {
+      flex: 1;
+      padding: 8px 10px;
+      border: 1.5px solid #dadce0;
+      border-radius: 6px;
+      font-size: 12px;
+      color: #202124;
+      background: #f8f9fa;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+
+    .license-input:focus {
+      border-color: #1a73e8;
+      background: #fff;
+    }
+
+    .license-status {
+      font-size: 11px;
+      min-height: 16px;
+      margin-top: 5px;
+    }
+
+    /* ─── Buttons ─── */
+
+    .btn {
+      padding: 8px 14px;
+      border: none;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s;
+      white-space: nowrap;
+    }
+
+    .btn-primary   { background: #1a73e8; color: #fff; }
+    .btn-primary:hover { background: #1765cc; }
+
+    .btn-secondary { background: #f1f3f4; color: #202124; }
+    .btn-secondary:hover { background: #e8eaed; }
+
+    .btn-purchase {
+      display: block;
+      width: 100%;
+      padding: 10px 0;
+      background: linear-gradient(135deg, #fbbc04 0%, #f29900 100%);
+      color: #202124;
+      font-size: 14px;
+      font-weight: 700;
+      text-align: center;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      margin-bottom: 10px;
+      transition: opacity 0.15s;
+    }
+
+    .btn-purchase:hover { opacity: 0.88; }
+
+    .btn-open {
+      display: block;
+      width: 100%;
+      padding: 9px 0;
+      background: #1a73e8;
+      color: #fff;
+      font-size: 14px;
+      font-weight: 600;
+      text-align: center;
+      border-radius: 8px;
+      border: none;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+
+    .btn-open:hover { background: #1765cc; }
+
+    /* ─── Misc ─── */
+
+    .divider { height: 1px; background: #e8eaed; margin: 12px 0; }
+
+    .section-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: #202124;
+      margin-bottom: 8px;
+    }
+
+    ol {
+      padding-left: 18px;
+      color: #5f6368;
+      font-size: 12px;
+      margin-bottom: 14px;
+    }
+
+    ol li { margin-bottom: 4px; }
+
+    .note {
+      font-size: 11px;
+      color: #9aa0a6;
+      text-align: center;
+      margin-bottom: 12px;
+    }
+  </style>
+</head>
+<body>
+  <div class="header">🗑️ Google Photos Bulk Delete</div>
+  <div class="content">
+
+    <!-- License status card -->
+    <div id="license-card-free" class="license-card free">
+      <div class="plan-label">Current plan</div>
+      <div class="plan-value" id="plan-value">Free</div>
+      <div id="remaining-wrap">
+        <div class="remaining-bar">
+          <div class="remaining-bar-fill" id="remaining-fill" style="background:#1a73e8;"></div>
+        </div>
+        <div class="remaining-label" id="remaining-label"></div>
+      </div>
+      <div id="exhausted-wrap" style="display:none;">
+        <div class="exhausted-text">Free quota exhausted</div>
+      </div>
+    </div>
+
+    <div id="license-card-pro" class="license-card pro" style="display:none;">
+      <div class="plan-label">Current plan</div>
+      <div class="plan-value">Licensed ✅</div>
+    </div>
+
+    <!-- License key input (shown when unlicensed) -->
+    <div id="license-section" class="license-section">
+      <div class="section-label">Have a license key?</div>
+      <div class="license-row">
+        <input type="text" id="license-input" class="license-input" placeholder="Enter license key">
+        <button class="btn btn-secondary" id="license-save">Activate</button>
+      </div>
+      <div id="license-status" class="license-status"></div>
+    </div>
+
+    <!-- Purchase button (shown when unlicensed) -->
+    <div id="purchase-wrap">
+      <button class="btn-purchase" id="purchase-btn">🛒 Upgrade — Unlimited Photos</button>
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="section-title">How to use</div>
+    <ol>
+      <li>Open Google Photos</li>
+      <li>Click "Start Bulk Delete" in the floating panel</li>
+      <li>Photos are selected and deleted automatically</li>
+      <li>Click "Stop" at any time to pause</li>
+    </ol>
+
+    <p class="note">Deleted photos are moved to Trash</p>
+
+    <button class="btn-open" id="open-btn">Open Google Photos →</button>
+  </div>
+  <script src="popup.js"></script>
+</body>
+</html>
